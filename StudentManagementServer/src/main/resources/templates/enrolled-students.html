@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout::head}"></head>
+
+<body>
+
+<div class="d-flex" id="wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/layout::sidebar}"></div>
+
+    <!-- Main Content -->
+    <div id="page-content-wrapper">
+
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom px-3">
+
+            <div class="container-fluid">
+
+                <button class="btn btn-outline-secondary" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+
+                    <ul class="navbar-nav ms-auto">
+
+                        <li class="nav-item dropdown">
+
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               id="navbarDropdown"
+                               role="button"
+                               data-bs-toggle="dropdown">
+
+                                <i class="bi bi-person-circle me-1"></i>
+                                Admin User
+
+                            </a>
+
+                            <div class="dropdown-menu dropdown-menu-end">
+
+                                <a class="dropdown-item" href="#">Profile</a>
+                                <a class="dropdown-item" href="#">Settings</a>
+
+                                <div class="dropdown-divider"></div>
+
+                                <a class="dropdown-item" th:href="@{/login}">
+                                    Logout
+                                </a>
+
+                            </div>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+
+        <!-- Page Body -->
+        <div class="container-fluid px-4 py-4">
+
+            <!-- Page Header -->
+            <div class="page-header mb-4">
+
+                <div class="d-flex flex-column flex-md-row
+                            justify-content-between align-items-md-center gap-3">
+
+                    <div>
+
+                        <span class="page-subtitle">
+                            STUDENT MANAGEMENT
+                        </span>
+
+                        <h2 class="fw-bold mb-2">
+                            Course Enrollments
+                        </h2>
+
+                        <p class="text-muted mb-0">
+                            Manage enrolled students, courses and enrollment fees.
+                        </p>
+
+                    </div>
+
+                    <a th:href="@{/entrollments/showEnroll}"
+                       class="btn btn-primary px-4 py-2">
+
+                        <i class="bi bi-plus-lg me-2"></i>
+                        New Enrollment
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Success Message -->
+            <div th:if="${message}"
+                 class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-check-circle-fill me-2"></i>
+
+                <span th:text="${message}"></span>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+
+            <!-- Statistics Cards -->
+            <div class="row g-3 mb-4">
+
+                <!-- Total Students -->
+                <div class="col-md-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon blue-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+
+                        <div>
+                            <p class="stat-label">Total Enrolled Students</p>
+
+                            <h3 class="stat-value"
+                                th:text="${students.totalElements}">
+                                0
+                            </h3>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Total Courses -->
+                <div class="col-md-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon green-icon">
+                            <i class="bi bi-book-fill"></i>
+                        </div>
+
+                        <div>
+                            <p class="stat-label">Courses Enrolled</p>
+
+                            <h3 class="stat-value"
+                                th:text="${#aggregates.sum(students.content.![courseCount])}">
+                                0
+                            </h3>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Total Fees -->
+                <div class="col-md-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon orange-icon">
+                            <i class="bi bi-currency-rupee"></i>
+                        </div>
+
+                        <div>
+                            <p class="stat-label">Total Enrollment Fees</p>
+
+                            <h3 class="stat-value"
+                                th:text="${#numbers.formatDecimal(#aggregates.sum(students.content.![totalFee]), 1, 2)}">
+                                0.00
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Enrollment Table Card -->
+            <div class="card enrollment-card">
+
+                <!-- Card Header -->
+                <div class="card-header bg-white py-3">
+
+                    <div class="d-flex flex-column flex-md-row
+                                justify-content-between align-items-md-center gap-3">
+
+                        <div>
+
+                            <h5 class="mb-1 fw-bold">
+                                <i class="bi bi-table me-2 text-primary"></i>
+                                Enrolled Students
+                            </h5>
+
+                            <small class="text-muted">
+                                View and manage student course enrollments
+                            </small>
+
+                        </div>
+
+
+                        <!-- Search -->
+                        <div class="search-box">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="text"
+                                   id="studentSearch"
+                                   class="form-control"
+                                   placeholder="Search student or email...">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Table -->
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table enrollment-table align-middle mb-0"
+                               id="enrollmentTable">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>#</th>
+
+                                    <th>Student Details</th>
+
+                                    <th>Email Address</th>
+
+                                    <th class="text-center">Courses</th>
+
+                                    <th>Total Fee</th>
+
+                                    <th class="text-center">Action</th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                <tr th:each="student, iterStat : ${students.content}">
+
+                                    <!-- Serial Number -->
+                                    <td class="text-muted fw-semibold"
+                                        th:text="${students.number * students.size + iterStat.count}">
+                                        1
+                                    </td>
+
+
+                                    <!-- Student Name -->
+                                    <td>
+
+                                        <div class="d-flex align-items-center gap-2">
+
+                                            <div class="student-avatar">
+
+                                                <i class="bi bi-person-fill"></i>
+
+                                            </div>
+
+                                            <div>
+
+                                                <div class="fw-semibold student-name"
+                                                     th:text="${student.studentName}">
+                                                    Jane Doe
+                                                </div>
+
+                                                <small class="text-muted">
+                                                    Student ID:
+                                                    <span th:text="${student.studentId}"></span>
+                                                </small>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- Email -->
+                                    <td class="student-email"
+                                        th:text="${student.email}">
+                                        jane@example.com
+                                    </td>
+
+
+                                    <!-- Course Count -->
+                                    <td class="text-center">
+
+                                        <span class="course-badge"
+                                              th:text="${student.courseCount}">
+                                            3
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- Total Fee -->
+                                    <td>
+
+                                        <span class="fw-semibold fee-text">
+
+                                            ₹
+                                            <span th:text="${#numbers.formatDecimal(student.totalFee, 1, 2)}">
+                                                2400.00
+                                            </span>
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- Action -->
+                                    <td class="text-center">
+
+                                        <a th:href="@{/entrollments/getStudentEntrollmentDetails/{id}(id=${student.studentId}, source='enrollments')}"
+                                           class="btn btn-view"
+                                           title="View Enrollment Details">
+
+                                            <i class="bi bi-eye me-1"></i>
+                                            View
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+
+                                <!-- Empty State -->
+                                <tr th:if="${students.empty}">
+
+                                    <td colspan="6" class="text-center py-5">
+
+                                        <div class="empty-state">
+
+                                            <i class="bi bi-folder2-open"></i>
+
+                                            <h5 class="mt-3">
+                                                No Enrollment Records
+                                            </h5>
+
+                                            <p class="text-muted">
+                                                There are currently no enrolled students.
+                                            </p>
+
+                                            <a th:href="@{/entrollments/showEnroll}"
+                                               class="btn btn-primary">
+
+                                                <i class="bi bi-plus-lg me-1"></i>
+                                                Enroll Student
+
+                                            </a>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+
+                                <!-- No Search Results -->
+                                <tr id="noSearchResults" style="display:none;">
+
+                                    <td colspan="6" class="text-center py-4 text-muted">
+
+                                        <i class="bi bi-search me-2"></i>
+                                        No matching students found.
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Pagination -->
+                <div class="card-footer bg-white py-3"
+                     th:if="${students.totalPages > 1}">
+
+                    <div class="d-flex flex-column flex-md-row
+                                justify-content-between align-items-center gap-3">
+
+                        <small class="text-muted">
+
+                            Showing page
+                            <strong th:text="${students.number + 1}">1</strong>
+                            of
+                            <strong th:text="${students.totalPages}">5</strong>
+
+                        </small>
+
+
+                        <nav aria-label="Enrollment pagination">
+
+                            <ul class="pagination mb-0">
+
+                                <!-- Previous -->
+                                <li class="page-item"
+                                    th:classappend="${students.first ? 'disabled' : ''}">
+
+                                    <a class="page-link"
+                                       th:href="@{/entrollments/enrollmentList(page=${students.number > 0 ? students.number - 1 : 0},size=${students.size})}">
+
+                                        <i class="bi bi-chevron-left"></i>
+                                        Previous
+
+                                    </a>
+
+                                </li>
+
+
+                                <!-- Page Numbers -->
+                                <li class="page-item"
+                                    th:each="pageNum : ${#numbers.sequence(0, students.totalPages - 1)}"
+                                    th:classappend="${pageNum == students.number ? 'active' : ''}">
+
+                                    <a class="page-link"
+                                       th:href="@{/entrollments/enrollmentList(page=${pageNum},size=${students.size})}"
+                                       th:text="${pageNum + 1}">
+                                        1
+                                    </a>
+
+                                </li>
+
+
+                                <!-- Next -->
+                                <li class="page-item"
+                                    th:classappend="${students.last ? 'disabled' : ''}">
+
+                                    <a class="page-link"
+                                       th:href="@{/entrollments/enrollmentList(page=${students.last ? students.number : students.number + 1},size=${students.size})}">
+
+                                        Next
+                                        <i class="bi bi-chevron-right"></i>
+
+                                    </a>
+
+                                </li>
+
+                            </ul>
+
+                        </nav>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Scripts -->
+<div th:replace="~{fragments/layout::scripts}"></div>
+
+
+<!-- Custom CSS -->
+<style>
+
+    body {
+        background-color: #f5f7fb;
+        font-family: Arial, sans-serif;
+    }
+
+    .page-subtitle {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: #2563eb;
+    }
+
+    .page-header h2 {
+        color: #172554;
+    }
+
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 100%;
+        transition: 0.2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .blue-icon {
+        background: #e8f0ff;
+        color: #2563eb;
+    }
+
+    .green-icon {
+        background: #e5f8ee;
+        color: #16a34a;
+    }
+
+    .orange-icon {
+        background: #fff3e5;
+        color: #ea580c;
+    }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #172554;
+        margin: 0;
+    }
+
+    .enrollment-card {
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .search-box {
+        position: relative;
+        width: 280px;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 11px;
+        color: #94a3b8;
+    }
+
+    .search-box input {
+        padding-left: 36px;
+        border-radius: 8px;
+        font-size: 13px;
+        border: 1px solid #dbe3ef;
+    }
+
+    .search-box input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .enrollment-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 15px;
+        border-bottom: 1px solid #e8edf5;
+        white-space: nowrap;
+    }
+
+    .enrollment-table tbody td {
+        padding: 16px 15px;
+        font-size: 13px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .enrollment-table tbody tr:hover {
+        background-color: #f8fbff;
+    }
+
+    .student-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #e8f0ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .student-name {
+        color: #1e293b;
+    }
+
+    .student-email {
+        color: #64748b;
+    }
+
+    .course-badge {
+        display: inline-block;
+        background: #e8f0ff;
+        color: #2563eb;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .fee-text {
+        color: #15803d;
+        white-space: nowrap;
+    }
+
+    .btn-view {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #dbeafe;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 12px;
+    }
+
+    .btn-view:hover {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .pagination .page-link {
+        color: #2563eb;
+        border-color: #e2e8f0;
+        font-size: 13px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: white;
+    }
+
+    .empty-state i {
+        font-size: 42px;
+        color: #94a3b8;
+    }
+
+    .empty-state h5 {
+        color: #334155;
+    }
+
+    @media (max-width: 768px) {
+
+        .search-box {
+            width: 100%;
+        }
+
+        .stat-card {
+            padding: 16px;
+        }
+
+        .enrollment-table {
+            min-width: 750px;
+        }
+
+        .pagination {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+    }
+
+</style>
+
+
+<!-- Search Script -->
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput = document.getElementById("studentSearch");
+        const table = document.getElementById("enrollmentTable");
+        const noSearchResults = document.getElementById("noSearchResults");
+
+        searchInput.addEventListener("input", function () {
+
+            const searchValue = this.value.toLowerCase().trim();
+
+            const rows = table.querySelectorAll("tbody tr[th\\:each], tbody tr:not(#noSearchResults)");
+
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+
+                if (row.id === "noSearchResults" ||
+                    row.querySelector("td[colspan]")) {
+                    return;
+                }
+
+                const rowText = row.textContent.toLowerCase();
+
+                if (rowText.includes(searchValue)) {
+
+                    row.style.display = "";
+                    visibleCount++;
+
+                } else {
+
+                    row.style.display = "none";
+
+                }
+
+            });
+
+            noSearchResults.style.display =
+                visibleCount === 0 && searchValue !== "" ? "" : "none";
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

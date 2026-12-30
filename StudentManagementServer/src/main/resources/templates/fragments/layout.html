@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head">
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Management System | Admin</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <!-- ============================
+         SIDEBAR
+    ============================ -->
+
+    <!-- ============================
+     SIDEBAR
+============================ -->
+
+<aside th:fragment="sidebar"
+       id="sidebar-wrapper"
+       class="sms-sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-brand">
+
+        <div class="brand-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+        </div>
+
+        <div>
+            <h5>SMS Admin</h5>
+            <small>Management Portal</small>
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-navigation"
+         aria-label="Main navigation">
+
+        <div class="sidebar-section-title">
+            MAIN MENU
+        </div>
+
+        <!-- Dashboard -->
+        <a th:href="@{/dashboard}"
+           class="sidebar-link"
+           th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+
+        </a>
+
+        <!-- Courses -->
+        <a th:href="@{/course/list}"
+           class="sidebar-link"
+           th:classappend="${activePage == 'courses'} ? 'active' : ''">
+
+            <i class="bi bi-journal-bookmark-fill"></i>
+            <span>Courses</span>
+
+        </a>
+
+        <!-- Students -->
+        <a th:href="@{/students/list}"
+           class="sidebar-link"
+           th:classappend="${activePage == 'students'} ? 'active' : ''">
+
+            <i class="bi bi-people-fill"></i>
+            <span>Students</span>
+
+        </a>
+
+        <div class="sidebar-section-title mt-4">
+            ENROLLMENT
+        </div>
+
+        <!-- Enrolled Students -->
+        <a th:href="@{/entrollments/enrollmentList}"
+           class="sidebar-link"
+           th:classappend="${activePage == 'enrollments'} ? 'active' : ''">
+
+            <i class="bi bi-person-check-fill"></i>
+            <span>Enrolled Students</span>
+
+        </a>
+
+        <!-- Enroll to Course -->
+        <a th:href="@{/entrollments/showEnroll}"
+           class="sidebar-link"
+           th:classappend="${activePage == 'enroll'} ? 'active' : ''">
+
+            <i class="bi bi-journal-plus"></i>
+            <span>Enroll to Course</span>
+
+        </a>
+
+    </nav>
+
+    <!-- Logout -->
+    <div class="sidebar-bottom">
+
+        <form method="post"
+              th:action="@{/logout}"
+              class="m-0">
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit"
+                    class="sidebar-link logout-btn">
+
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>
+
+
+    <!-- ============================
+         TOP NAVBAR
+    ============================ -->
+
+    <nav th:fragment="navbar"
+         class="navbar sms-navbar">
+
+        <div class="container-fluid px-4">
+
+            <!-- Sidebar Toggle -->
+            <button type="button"
+                    class="sidebar-toggle"
+                    id="sidebarToggle"
+                    aria-label="Toggle sidebar"
+                    aria-controls="sidebar-wrapper"
+                    aria-expanded="true">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+            <!-- Right Navigation -->
+            <div class="d-flex align-items-center gap-3 ms-auto">
+
+                <!-- Admin Badge -->
+                <div class="admin-profile">
+
+                    <div class="admin-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="admin-info d-none d-sm-block">
+                        <strong>Admin User</strong>
+                        <small>Administrator</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ============================
+         FOOTER
+    ============================ -->
+
+    <footer th:fragment="footer"
+            class="sms-footer">
+
+        <div class="container-fluid px-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <span>
+                    &copy; 2026 Student Management System.
+                    All rights reserved.
+                </span>
+
+                <span>
+                    Student Management Portal
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ============================
+         SHARED SCRIPTS
+    ============================ -->
+
+    <th:block th:fragment="scripts">
+
+        <!-- Bootstrap JavaScript -->
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+        </script>
+
+        <!-- Sidebar Toggle -->
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const sidebarToggle =
+                    document.getElementById("sidebarToggle");
+
+                if (!sidebarToggle) {
+                    return;
+                }
+
+                sidebarToggle.addEventListener("click", function (event) {
+
+                    event.preventDefault();
+
+                    document.body.classList.toggle("sb-sidenav-toggled");
+
+                    const expanded =
+                        !document.body.classList.contains("sb-sidenav-toggled");
+
+                    sidebarToggle.setAttribute(
+                        "aria-expanded",
+                        String(expanded)
+                    );
+
+                });
+
+            });
+        </script>
+
+    </th:block>
+
+</body>
+</html>

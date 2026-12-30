@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+<style>
+    /* ============================
+       PAGE LAYOUT
+    ============================ */
+
+    #page-content-wrapper {
+        background: #f8fafc;
+        min-height: 100vh;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .course-page {
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    /* ============================
+       PAGE HEADER
+    ============================ */
+
+    .course-page-header {
+        margin-bottom: 30px;
+    }
+
+    .course-page-header h2 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .course-page-header p {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    /* ============================
+       BUTTONS
+    ============================ */
+
+    .btn-add-course {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-add-course:hover {
+        background: #4338ca;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+    }
+
+    /* ============================
+       CARD DESIGN
+    ============================ */
+
+    .course-list-card {
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+    }
+
+    .course-list-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .course-list-header h5 {
+        font-size: 19px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+
+    .course-list-header p {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    /* ============================
+       SEARCH BOX
+    ============================ */
+
+    .search-box {
+        position: relative;
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 11px 15px 11px 42px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .search-box input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    /* ============================
+       TABLE DESIGN
+    ============================ */
+
+    .course-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .course-table thead {
+        background: #f8fafc;
+    }
+
+    .course-table thead th {
+        padding: 17px 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    .course-table tbody td {
+        padding: 18px 20px;
+        font-size: 14px;
+        color: #475569;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .course-table tbody tr:hover td {
+        background: #f8faff;
+    }
+
+    .course-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .course-code-badge {
+        display: inline-block;
+        background: #eef2ff;
+        color: #4f46e5;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .fee-text {
+        font-weight: 600;
+        color: #059669;
+    }
+
+    /* ============================
+       ACTION BUTTONS
+    ============================ */
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .view-btn {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    .view-btn:hover {
+        background: #0284c7;
+        color: white;
+    }
+
+    .edit-btn {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .edit-btn:hover {
+        background: #d97706;
+        color: white;
+    }
+
+    /* ============================
+       EMPTY STATE
+    ============================ */
+
+    .empty-state {
+        padding: 70px 20px;
+        text-align: center;
+    }
+
+    .empty-state i {
+        font-size: 60px;
+        color: #c7d2fe;
+    }
+
+    .empty-state h5 {
+        margin-top: 20px;
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+    }
+
+    /* ============================
+       PAGINATION
+    ============================ */
+
+    .pagination-wrapper {
+        padding: 22px 30px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .pagination .page-link {
+        border: none;
+        margin: 0 4px;
+        border-radius: 8px;
+        padding: 9px 14px;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .pagination .page-link:hover {
+        background: #eef2ff;
+        color: #4f46e5;
+    }
+
+    .pagination .page-item.active .page-link:hover {
+        background: #4338ca;
+        color: white;
+    }
+
+    /* ============================
+       RESPONSIVE
+    ============================ */
+
+    @media (max-width: 768px) {
+
+        .course-page-header h2 {
+            font-size: 23px;
+        }
+
+        .course-list-header {
+            padding: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .pagination-wrapper {
+            padding: 20px;
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="d-flex" id="wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <!-- Main Content -->
+    <div id="page-content-wrapper">
+
+        <!-- Navbar -->
+        <div th:replace="~{fragments/layout :: navbar}"></div>
+
+        <main class="container-fluid px-4 py-4">
+
+            <div class="course-page">
+
+                <!-- Page Header -->
+                <div class="course-page-header">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center flex-wrap gap-3">
+
+                        <div>
+                            <h2>
+                                <i class="bi bi-journal-bookmark-fill me-2"
+                                   style="color:#4f46e5;"></i>
+                                Courses
+                            </h2>
+
+                            <p>
+                                Manage and organize all available courses.
+                            </p>
+                        </div>
+
+                        <a th:href="@{/course/new}"
+                           class="btn-add-course">
+
+                            <i class="bi bi-plus-lg"></i>
+                            Add New Course
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- Success Message -->
+                <div th:if="${message}"
+                     class="alert alert-success alert-dismissible fade show"
+                     role="alert">
+
+                    <i class="bi bi-check-circle-fill me-2"></i>
+
+                    <span th:text="${message}"></span>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+
+                </div>
+
+                <!-- Course List Card -->
+                <div class="course-list-card">
+
+                    <!-- Card Header -->
+                    <div class="course-list-header">
+
+                        <div>
+                            <h5>
+                                <i class="bi bi-table me-2"
+                                   style="color:#6366f1;"></i>
+                                Course List
+                            </h5>
+
+                            <p>
+                                View and manage registered courses.
+                            </p>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="search-box">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="text"
+                                   id="courseSearch"
+                                   placeholder="Search courses on this page..."
+                                   aria-label="Search courses on this page">
+
+                        </div>
+
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-state"
+                         th:if="${courses.content.isEmpty()}">
+
+                        <i class="bi bi-journal-x"></i>
+
+                        <h5>No Courses Found</h5>
+
+                        <p>
+                            Start by adding your first course.
+                        </p>
+
+                        <a th:href="@{/course/new}"
+                           class="btn-add-course">
+
+                            <i class="bi bi-plus-lg"></i>
+                            Add Course
+
+                        </a>
+
+                    </div>
+
+                    <!-- Course Table -->
+                    <div class="table-responsive"
+                         th:if="${!courses.content.isEmpty()}">
+
+                        <table class="table course-table"
+                               id="courseTable">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Course Name</th>
+                                    <th>Course Code</th>
+                                    <th>Course Fees</th>
+                                    <th>Duration</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="course : ${courses.content}">
+
+                                    <!-- ID -->
+                                    <td th:text="${course.id}"></td>
+
+                                    <!-- Course Name -->
+                                    <td>
+                                        <span class="course-name"
+                                              th:text="${course.courseName}">
+                                        </span>
+                                    </td>
+
+                                    <!-- Course Code -->
+                                    <td>
+                                        <span class="course-code-badge"
+                                              th:text="${course.courseCode}">
+                                        </span>
+                                    </td>
+
+                                    <!-- Fees -->
+                                    <td>
+                                        <span class="fee-text">
+                                            ₹<span th:text="${course.fees}"></span>
+                                        </span>
+                                    </td>
+
+                                    <!-- Duration -->
+                                    <td th:text="${course.duration}"></td>
+
+                                    <!-- Actions -->
+                                    <td>
+
+                                        <div class="action-buttons">
+
+                                            <a th:href="@{/course/view/{id}(id=${course.id})}"
+                                               class="action-btn view-btn"
+                                               title="View Course"
+                                               aria-label="View course">
+
+                                                <i class="bi bi-eye"></i>
+
+                                            </a>
+
+                                            <a th:href="@{/course/edit/{id}(id=${course.id})}"
+                                               class="action-btn edit-btn"
+                                               title="Edit Course"
+                                               aria-label="Edit course">
+
+                                                <i class="bi bi-pencil"></i>
+
+                                            </a>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                        <p id="noSearchResults"
+                           class="text-center text-muted py-4 d-none">
+                            No matching courses on this page.
+                        </p>
+
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-wrapper"
+                         th:if="${courses.totalPages > 1}">
+
+                        <nav aria-label="Course pagination">
+
+                            <ul class="pagination justify-content-end mb-0">
+
+                                <!-- Previous -->
+                                <li class="page-item"
+                                    th:classappend="${courses.first} ? 'disabled' : ''">
+
+                                    <a class="page-link"
+                                       th:href="@{/course/list(page=${courses.number > 0 ? courses.number - 1 : 0},size=${courses.size})}">
+                                        Previous
+                                    </a>
+
+                                </li>
+
+                                <!-- Page Numbers -->
+                                <li class="page-item"
+                                    th:each="pageNum : ${#numbers.sequence(0, courses.totalPages - 1)}"
+                                    th:classappend="${pageNum == courses.number} ? 'active' : ''">
+
+                                    <a class="page-link"
+                                       th:href="@{/course/list(page=${pageNum},size=${courses.size})}"
+                                       th:text="${pageNum + 1}">
+                                    </a>
+
+                                </li>
+
+                                <!-- Next -->
+                                <li class="page-item"
+                                    th:classappend="${courses.last} ? 'disabled' : ''">
+
+                                    <a class="page-link"
+                                       th:href="@{/course/list(page=${courses.last ? courses.number : courses.number + 1},size=${courses.size})}">
+                                        Next
+                                    </a>
+
+                                </li>
+
+                            </ul>
+
+                        </nav>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput = document.getElementById("courseSearch");
+        const table = document.getElementById("courseTable");
+        const noResults = document.getElementById("noSearchResults");
+
+        if (!searchInput || !table) {
+            return;
+        }
+
+        searchInput.addEventListener("input", function () {
+
+            const searchValue = this.value.toLowerCase().trim();
+
+            const rows = table.querySelectorAll("tbody tr");
+
+            let visibleRows = 0;
+
+            rows.forEach(function (row) {
+
+                const rowText = row.textContent.toLowerCase();
+
+                const isMatch = rowText.includes(searchValue);
+
+                row.style.display = isMatch ? "" : "none";
+
+                if (isMatch) {
+                    visibleRows++;
+                }
+
+            });
+
+            if (noResults) {
+                noResults.classList.toggle("d-none", visibleRows > 0);
+            }
+
+        });
+
+    });
+</script>
+
+</body>
+</html>

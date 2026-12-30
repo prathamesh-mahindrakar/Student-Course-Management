@@ -1,0 +1,1221 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout::head}"></head>
+
+<body>
+
+<div class="d-flex" id="wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/layout::sidebar}"></div>
+
+    <!-- Main Content -->
+    <div id="page-content-wrapper">
+
+        <div th:replace="~{fragments/layout::navbar}"></div>
+
+        <main class="container-fluid enrollment-page px-3 px-md-4 py-4">
+
+            <!-- Page Header -->
+            <section class="page-heading mb-4">
+
+                <div>
+                    <div class="eyebrow">
+                        <i class="bi bi-mortarboard-fill me-2"></i>
+                        STUDENT MANAGEMENT
+                    </div>
+
+                    <h1>Course Enrollment</h1>
+
+                    <p class="text-muted mb-0">
+                        Select a student and add one or more courses to their learning plan.
+                    </p>
+                </div>
+
+                <a th:href="@{/students/list}"
+                   class="btn btn-outline-secondary back-button">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Students
+
+                </a>
+
+            </section>
+
+
+            <!-- Enrollment Form -->
+            <form id="enrollmentForm"
+                  th:action="@{/entrollments/enrollCourse}"
+                  th:object="${entrollmentDto}"
+                  method="post"
+                  novalidate>
+
+                <div class="row g-4">
+
+                    <!-- LEFT SECTION: COURSE SELECTION -->
+                    <div class="col-lg-8">
+
+                        <section class="panel h-100">
+
+                            <div class="panel-heading">
+
+                                <div>
+                                    <h2>
+                                        <i class="bi bi-journal-bookmark-fill me-2"></i>
+                                        Choose Courses
+                                    </h2>
+
+                                    <p class="mb-0">
+                                        Select all courses you want to enroll the student in.
+                                    </p>
+                                </div>
+
+                                <span class="selection-hint">
+                                    Multiple selection
+                                </span>
+
+                            </div>
+
+
+                            <div class="panel-body">
+
+                                <!-- Validation -->
+                                <div class="alert alert-danger py-2"
+                                     th:if="${#fields.hasErrors('courseIds')}"
+                                     th:errors="*{courseIds}">
+                                </div>
+
+
+                                <!-- Search and Select All -->
+                                <div class="course-toolbar">
+
+                                    <div class="search-box">
+
+                                        <i class="bi bi-search"></i>
+
+                                        <input type="search"
+                                               id="courseSearch"
+                                               class="form-control"
+                                               placeholder="Search courses..."
+                                               aria-label="Search courses">
+
+                                    </div>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-light select-all-button"
+                                            id="selectAllCourses">
+
+                                        <i class="bi bi-check2-square me-1"></i>
+                                        Select all
+
+                                    </button>
+
+                                </div>
+
+
+                                <!-- Course Cards -->
+                                <div id="courseGrid" class="course-grid">
+
+                                    <div class="course-option"
+                                         th:each="course : ${courseList}"
+                                         th:attr="data-search=${#strings.toLowerCase(course.courseName)}">
+
+                                        <input class="course-checkbox"
+                                               type="checkbox"
+                                               th:field="*{courseIds}"
+                                               th:value="${course.id}"
+                                               th:attr="data-fee=${course.fees},
+                                                        data-name=${course.courseName}">
+
+                                        <label class="course-card"
+                                               th:for="${#ids.prev('courseIds')}">
+
+                                            <span class="course-check-icon">
+                                                <i class="bi bi-check-lg"></i>
+                                            </span>
+
+                                            <span class="course-icon">
+                                                <i class="bi bi-book-half"></i>
+                                            </span>
+
+                                            <span class="course-card-content">
+
+                                                <strong th:text="${course.courseName}">
+                                                    Course Name
+                                                </strong>
+
+                                                <small>Course fee</small>
+
+                                            </span>
+
+                                            <span class="course-fee"
+                                                  th:text="${'₹' + #numbers.formatDecimal(course.fees, 1, 'COMMA', 2, 'POINT')}">
+                                                ₹0.00
+                                            </span>
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Search Empty State -->
+                                <div id="noCourseMatch"
+                                     class="empty-state d-none">
+
+                                    <i class="bi bi-search"></i>
+
+                                    <strong>No matching courses</strong>
+
+                                    <span>
+                                        Try another search term.
+                                    </span>
+
+                                </div>
+
+
+                                <!-- No Courses Available -->
+                                <div class="empty-state"
+                                     th:if="${#lists.isEmpty(courseList)}">
+
+                                    <i class="bi bi-journal-x"></i>
+
+                                    <strong>No courses available</strong>
+
+                                    <span>
+                                        Add a course before creating an enrollment.
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </div>
+
+
+                    <!-- RIGHT SECTION: STUDENT & SUMMARY -->
+                    <div class="col-lg-4">
+
+                        <aside class="summary-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+                                    <h2>
+                                        <i class="bi bi-person-vcard-fill me-2"></i>
+                                        Enrollment Details
+                                    </h2>
+
+                                    <p class="mb-0">
+                                        Review before submitting.
+                                    </p>
+                                </div>
+
+                            </div>
+
+
+                            <div class="panel-body">
+
+                                <!-- Student Selection -->
+                                <div class="mb-4">
+
+                                    <label for="studentSelect"
+                                           class="form-label field-label">
+                                        Select Student
+                                    </label>
+
+
+                                    <select id="studentSelect"
+                                            class="form-select student-select"
+                                            th:field="*{studentId}"
+                                            th:classappend="${#fields.hasErrors('studentId')} ? 'is-invalid' : ''"
+                                            required>
+
+                                        <option value="">
+                                            Choose a student
+                                        </option>
+
+                                        <option th:each="student : ${studentList}"
+                                                th:value="${student.id}"
+                                                th:attr="data-name=|${student.firstName} ${student.lastName}|,
+                                                         data-email=${student.email}"
+                                                th:text="|${student.firstName} ${student.lastName} (${student.email})|">
+                                        </option>
+
+                                    </select>
+
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('studentId')}"
+                                         th:errors="*{studentId}">
+                                    </div>
+
+
+                                    <!-- Selected Student Preview -->
+                                    <div class="student-preview mt-3">
+
+                                        <div class="avatar-circle">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+
+                                        <div class="min-w-0">
+
+                                            <span class="preview-label">
+                                                Selected Student
+                                            </span>
+
+                                            <strong id="selectedStudent">
+                                                No student selected
+                                            </strong>
+
+                                            <small id="selectedEmail">
+                                                Choose a student above
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Fee Summary -->
+                                <div class="summary-box mb-4">
+
+                                    <div class="summary-stat">
+
+                                        <span>Courses Selected</span>
+
+                                        <strong id="selectedCourseCount">
+                                            0
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div class="summary-divider"></div>
+
+
+                                    <div class="summary-stat total-stat">
+
+                                        <span>Total Fee</span>
+
+                                        <strong id="totalfees">
+                                            ₹0.00
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Selected Courses -->
+                                <div class="selected-list-section">
+
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+
+                                        <h3>Selected Courses</h3>
+
+                                        <span class="small text-muted"
+                                              id="selectedListLabel">
+                                            0 items
+                                        </span>
+
+                                    </div>
+
+
+                                    <ul id="selectedCourses"
+                                        class="selected-course-list">
+
+                                        <li class="empty-list">
+                                            No courses selected yet.
+                                        </li>
+
+                                    </ul>
+
+                                </div>
+
+
+                                <!-- Action Buttons -->
+                                <div class="summary-actions">
+
+                                    <a th:href="@{/students/list}"
+                                       class="btn btn-light cancel-button">
+                                        Cancel
+                                    </a>
+
+
+                                    <button type="submit"
+                                            class="btn btn-primary enroll-button"
+                                            id="enrollButton">
+
+                                        <i class="bi bi-check2-circle me-2"></i>
+                                        Enroll Student
+
+                                    </button>
+
+                                </div>
+
+
+                                <p class="secure-note">
+
+                                    <i class="bi bi-shield-check me-1"></i>
+                                    Please review the details before enrollment.
+
+                                </p>
+
+                            </div>
+
+                        </aside>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<!-- Common Scripts -->
+<div th:replace="~{fragments/layout::scripts}"></div>
+
+
+<!-- CUSTOM CSS -->
+<style>
+
+    :root {
+        --enroll-primary: #3157d5;
+        --enroll-primary-dark: #2445b8;
+        --enroll-ink: #17233c;
+        --enroll-muted: #778198;
+        --enroll-border: #e7ebf2;
+        --enroll-bg: #f5f7fb;
+    }
+
+    body {
+        background: var(--enroll-bg);
+        color: var(--enroll-ink);
+    }
+
+    .enrollment-page {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .eyebrow {
+        color: var(--enroll-primary);
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        margin-bottom: 8px;
+    }
+
+    .page-heading h1 {
+        font-size: clamp(1.55rem, 2.5vw, 2rem);
+        font-weight: 800;
+        letter-spacing: -.7px;
+        margin: 0 0 6px;
+    }
+
+    .back-button {
+        background: #fff;
+        border-color: var(--enroll-border);
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 10px 15px;
+        white-space: nowrap;
+    }
+
+    .panel,
+    .summary-panel {
+        background: #fff;
+        border: 1px solid var(--enroll-border);
+        border-radius: 16px;
+        box-shadow: 0 5px 24px rgba(31,45,75,.045);
+        overflow: hidden;
+    }
+
+    .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 22px 24px;
+        border-bottom: 1px solid var(--enroll-border);
+    }
+
+    .panel-heading h2 {
+        font-size: 1.05rem;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .panel-heading h2 i {
+        color: var(--enroll-primary);
+    }
+
+    .panel-heading p {
+        color: var(--enroll-muted);
+        font-size: .84rem;
+    }
+
+    .selection-hint {
+        background: #eef2ff;
+        color: var(--enroll-primary);
+        border-radius: 20px;
+        padding: 7px 11px;
+        font-size: .72rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .panel-body {
+        padding: 22px 24px 25px;
+    }
+
+    .course-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .search-box {
+        position: relative;
+        flex: 1;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #929bb0;
+    }
+
+    .search-box input {
+        height: 42px;
+        padding-left: 38px;
+        border: 1px solid var(--enroll-border);
+        border-radius: 10px;
+        font-size: .88rem;
+    }
+
+    .search-box input:focus,
+    .student-select:focus {
+        border-color: #9aafff;
+        box-shadow: 0 0 0 .2rem rgba(49,87,213,.1);
+    }
+
+    .select-all-button {
+        height: 42px;
+        padding: 0 13px;
+        border: 1px solid var(--enroll-border);
+        border-radius: 10px;
+        color: #4e5b74;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .course-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 13px;
+    }
+
+    .course-option {
+        position: relative;
+        min-width: 0;
+        border-radius: 12px;
+        transition: background .2s ease;
+    }
+
+    .course-checkbox {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .course-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 88px;
+        margin: 0;
+        padding: 15px;
+        border: 1px solid var(--enroll-border);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all .2s ease;
+        position: relative;
+        background: #ffffff;
+    }
+
+    .course-card:hover {
+        border-color: #b6c5ff;
+        background: #fbfcff;
+    }
+
+    /* ===================================
+       SELECTED COURSE HIGHLIGHT
+       =================================== */
+
+    .course-option.selected .course-card {
+        border: 2px solid var(--enroll-primary);
+        background: #eef3ff;
+        box-shadow: 0 4px 14px rgba(49, 87, 213, 0.15);
+    }
+
+    .course-option.selected .course-icon {
+        background: var(--enroll-primary);
+        color: #ffffff;
+    }
+
+    .course-option.selected .course-card-content strong {
+        color: var(--enroll-primary-dark);
+    }
+
+    .course-option.selected .course-fee {
+        color: var(--enroll-primary-dark);
+    }
+
+    .course-option.selected .course-check-icon {
+        display: block;
+    }
+
+    .course-checkbox:focus-visible + .course-card {
+        outline: 3px solid rgba(49,87,213,.25);
+        outline-offset: 2px;
+    }
+
+    .course-icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 42px;
+        height: 42px;
+        border-radius: 11px;
+        color: var(--enroll-primary);
+        background: #edf1ff;
+        font-size: 1.15rem;
+        transition: all .2s ease;
+    }
+
+    .course-card-content {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .course-card-content strong {
+        font-size: .88rem;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .course-card-content small {
+        color: var(--enroll-muted);
+        font-size: .74rem;
+    }
+
+    .course-fee {
+        color: #263653;
+        font-size: .82rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .course-check-icon {
+        display: none;
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 19px;
+        height: 19px;
+        border-radius: 50%;
+        background: var(--enroll-primary);
+        color: #fff;
+        text-align: center;
+        line-height: 19px;
+        font-size: .72rem;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        padding: 38px 15px;
+        color: var(--enroll-muted);
+        text-align: center;
+    }
+
+    .empty-state > i {
+        font-size: 1.8rem;
+        color: #9aa6bd;
+    }
+
+    .empty-state strong {
+        color: var(--enroll-ink);
+    }
+
+    .empty-state span {
+        font-size: .82rem;
+    }
+
+    .summary-panel {
+        position: sticky;
+        top: 20px;
+    }
+
+    .summary-panel .panel-heading {
+        padding: 22px 22px 18px;
+    }
+
+    .summary-panel .panel-body {
+        padding: 21px 22px 20px;
+    }
+
+    .field-label {
+        font-size: .82rem;
+        font-weight: 700;
+        color: #46536b;
+    }
+
+    .student-select {
+        min-height: 44px;
+        border-color: var(--enroll-border);
+        border-radius: 10px;
+        font-size: .86rem;
+    }
+
+    .student-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px;
+        border: 1px solid var(--enroll-border);
+        border-radius: 12px;
+        background: #fafbfe;
+    }
+
+    .avatar-circle {
+        display: grid;
+        place-items: center;
+        flex: 0 0 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #e9efff;
+        color: var(--enroll-primary);
+        font-size: 1.2rem;
+    }
+
+    .student-preview > div:last-child {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 3px;
+    }
+
+    .preview-label {
+        color: var(--enroll-muted);
+        font-size: .7rem;
+    }
+
+    .student-preview strong {
+        font-size: .88rem;
+        overflow-wrap: anywhere;
+    }
+
+    .student-preview small {
+        color: var(--enroll-muted);
+        font-size: .75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-box {
+        padding: 16px;
+        border: 1px solid #e4eaff;
+        border-radius: 12px;
+        background: #f5f7ff;
+    }
+
+    .summary-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #65718a;
+        font-size: .82rem;
+    }
+
+    .summary-stat strong {
+        color: var(--enroll-ink);
+        font-size: 1rem;
+    }
+
+    .summary-divider {
+        height: 1px;
+        background: #e1e7f5;
+        margin: 13px 0;
+    }
+
+    .total-stat strong {
+        color: var(--enroll-primary);
+        font-size: 1.3rem;
+        font-weight: 800;
+    }
+
+    .selected-list-section h3 {
+        font-size: .9rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .selected-course-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 190px;
+        overflow: auto;
+    }
+
+    .selected-course-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid #f0f2f6;
+        font-size: .78rem;
+    }
+
+    .selected-course-list li span:first-child {
+        color: #46536b;
+        overflow-wrap: anywhere;
+    }
+
+    .selected-course-list li span:last-child {
+        color: #263653;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .selected-course-list .empty-list {
+        color: #9aa3b4;
+        justify-content: center;
+        border: 0;
+        padding: 18px 0;
+    }
+
+    .summary-actions {
+        display: grid;
+        grid-template-columns: .8fr 1.4fr;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .summary-actions .btn {
+        min-height: 44px;
+        border-radius: 10px;
+        font-size: .83rem;
+        font-weight: 700;
+    }
+
+    .cancel-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f4f6fa;
+        color: #59657a;
+    }
+
+    .enroll-button {
+        background: var(--enroll-primary);
+        border-color: var(--enroll-primary);
+    }
+
+    .enroll-button:hover {
+        background: var(--enroll-primary-dark);
+        border-color: var(--enroll-primary-dark);
+    }
+
+    .secure-note {
+        color: #9aa3b4;
+        font-size: .7rem;
+        text-align: center;
+        margin: 13px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+
+        .summary-panel {
+            position: static;
+        }
+
+    }
+
+    @media (max-width: 575.98px) {
+
+        .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .back-button {
+            width: 100%;
+            text-align: center;
+        }
+
+        .panel-heading,
+        .panel-body {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .course-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .selection-hint {
+            font-size: .66rem;
+        }
+
+        .course-toolbar {
+            align-items: stretch;
+        }
+
+        .select-all-button {
+            padding: 0 9px;
+            font-size: .75rem;
+        }
+
+        .summary-panel .panel-heading,
+        .summary-panel .panel-body {
+            padding-left: 17px;
+            padding-right: 17px;
+        }
+
+    }
+
+</style>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const studentSelect =
+        document.getElementById("studentSelect");
+
+    const selectedStudent =
+        document.getElementById("selectedStudent");
+
+    const selectedEmail =
+        document.getElementById("selectedEmail");
+
+    const checkboxes =
+        Array.from(document.querySelectorAll(".course-checkbox"));
+
+    const selectedCourseCount =
+        document.getElementById("selectedCourseCount");
+
+    const totalFees =
+        document.getElementById("totalfees");
+
+    const selectedCourses =
+        document.getElementById("selectedCourses");
+
+    const selectedListLabel =
+        document.getElementById("selectedListLabel");
+
+    const courseSearch =
+        document.getElementById("courseSearch");
+
+    const noCourseMatch =
+        document.getElementById("noCourseMatch");
+
+    const selectAllButton =
+        document.getElementById("selectAllCourses");
+
+    const enrollmentForm =
+        document.getElementById("enrollmentForm");
+
+    const enrollButton =
+        document.getElementById("enrollButton");
+
+
+    // Student Selection
+    function updateStudent() {
+
+        const option = studentSelect.selectedOptions[0];
+
+        const hasStudent = option && option.value !== "";
+
+        selectedStudent.textContent =
+            hasStudent
+                ? (option.dataset.name || option.textContent)
+                : "No student selected";
+
+        selectedEmail.textContent =
+            hasStudent
+                ? (option.dataset.email || "")
+                : "Choose a student above";
+
+    }
+
+
+    // Course Summary and Highlighting
+    function updateCourseSummary() {
+
+        // Highlight selected course cards
+        checkboxes.forEach(box => {
+
+            const courseOption =
+                box.closest(".course-option");
+
+            courseOption.classList.toggle(
+                "selected",
+                box.checked
+            );
+
+        });
+
+
+        // Get selected courses
+        const chosen = checkboxes.filter(box => box.checked);
+
+
+        // Calculate total fee
+        const total = chosen.reduce(
+            (sum, box) =>
+                sum + (Number.parseFloat(box.dataset.fee) || 0),
+            0
+        );
+
+
+        // Update course count
+        selectedCourseCount.textContent = chosen.length;
+
+        selectedListLabel.textContent =
+            chosen.length +
+            (chosen.length === 1 ? " item" : " items");
+
+
+        // Update total fee
+        totalFees.textContent = total.toLocaleString("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: 2
+        });
+
+
+        // Clear selected course list
+        selectedCourses.replaceChildren();
+
+
+        // Show empty message
+        if (chosen.length === 0) {
+
+            const empty = document.createElement("li");
+
+            empty.className = "empty-list";
+
+            empty.textContent = "No courses selected yet.";
+
+            selectedCourses.appendChild(empty);
+
+        } else {
+
+            // Display selected courses
+            chosen.forEach(box => {
+
+                const item = document.createElement("li");
+
+                const name = document.createElement("span");
+
+                const fee = document.createElement("span");
+
+                name.textContent =
+                    box.dataset.name || "Course";
+
+                fee.textContent =
+                    (Number.parseFloat(box.dataset.fee) || 0)
+                    .toLocaleString("en-IN", {
+                        style: "currency",
+                        currency: "INR",
+                        minimumFractionDigits: 2
+                    });
+
+                item.append(name, fee);
+
+                selectedCourses.appendChild(item);
+
+            });
+
+        }
+
+
+        // Select All button text
+        const allVisible = checkboxes.filter(box =>
+            !box.closest(".course-option").classList.contains("d-none")
+        );
+
+        selectAllButton.innerHTML =
+            allVisible.length > 0 &&
+            allVisible.every(box => box.checked)
+                ? '<i class="bi bi-dash-square me-1"></i>Clear visible'
+                : '<i class="bi bi-check2-square me-1"></i>Select visible';
+
+    }
+
+
+    // Search Courses
+    function filterCourses() {
+
+        const term =
+            courseSearch.value.trim().toLocaleLowerCase();
+
+        let visibleCount = 0;
+
+        document.querySelectorAll(".course-option").forEach(card => {
+
+            const matches =
+                (card.dataset.search || "").includes(term);
+
+            card.classList.toggle("d-none", !matches);
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        noCourseMatch.classList.toggle(
+            "d-none",
+            visibleCount !== 0 || checkboxes.length === 0
+        );
+
+        updateCourseSummary();
+
+    }
+
+
+    // Student Change Event
+    studentSelect.addEventListener("change", updateStudent);
+
+
+    // Course Checkbox Events
+    checkboxes.forEach(box => {
+
+        box.addEventListener("change", updateCourseSummary);
+
+    });
+
+
+    // Course Search Event
+    courseSearch.addEventListener("input", filterCourses);
+
+
+    // Select All / Clear Visible
+    selectAllButton.addEventListener("click", function () {
+
+        const visible = checkboxes.filter(box =>
+            !box.closest(".course-option").classList.contains("d-none")
+        );
+
+        const shouldSelect =
+            !visible.every(box => box.checked);
+
+        visible.forEach(box => {
+            box.checked = shouldSelect;
+        });
+
+        updateCourseSummary();
+
+    });
+
+
+    // Form Validation
+    enrollmentForm.addEventListener("submit", function (event) {
+
+        const hasStudent = studentSelect.value !== "";
+
+        const hasCourse =
+            checkboxes.some(box => box.checked);
+
+
+        if (!hasStudent || !hasCourse) {
+
+            event.preventDefault();
+
+            if (!hasStudent) {
+
+                studentSelect.classList.add("is-invalid");
+
+                studentSelect.focus();
+
+            }
+
+            if (!hasCourse) {
+
+                alert("Please select at least one course.");
+
+            } else if (!hasStudent) {
+
+                alert("Please select a student.");
+
+            }
+
+            return;
+
+        }
+
+
+        enrollButton.disabled = true;
+
+        enrollButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Processing...';
+
+    });
+
+
+    // Remove Student Validation Error
+    studentSelect.addEventListener("change", function () {
+
+        studentSelect.classList.remove("is-invalid");
+
+    });
+
+
+    // Initial Load
+    updateStudent();
+
+    updateCourseSummary();
+
+    filterCourses();
+
+});
+
+</script>
+
+</body>
+</html>

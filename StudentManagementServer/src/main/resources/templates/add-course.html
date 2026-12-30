@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+<style>
+    /* ===============================
+       PAGE BACKGROUND
+    =============================== */
+
+    #page-content-wrapper {
+        background: #f8fafc;
+        min-height: 100vh;
+        width: 100%;
+    }
+
+    .course-page {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    /* ===============================
+       PAGE HEADER
+    =============================== */
+
+    .page-heading {
+        margin-bottom: 30px;
+    }
+
+    .page-heading h2 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .page-heading p {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-custom {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+
+    .breadcrumb-custom a {
+        color: #4f46e5;
+        text-decoration: none;
+    }
+
+    /* ===============================
+       FORM CARD
+    =============================== */
+
+    .course-card {
+        background: white;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+    }
+
+    .course-card-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #ffffff;
+    }
+
+    .course-card-header h5 {
+        font-size: 19px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+
+    .course-card-header p {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .course-card-body {
+        padding: 35px 30px;
+    }
+
+    /* ===============================
+       FORM INPUTS
+    =============================== */
+
+    .form-label {
+        font-weight: 600;
+        font-size: 14px;
+        color: #334155;
+        margin-bottom: 9px;
+    }
+
+    .form-label i {
+        color: #6366f1;
+        margin-right: 6px;
+    }
+
+    .form-control {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 14px;
+        background: #f8fafc;
+        transition: all 0.25s ease;
+    }
+
+    .form-control:focus {
+        background: white;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: #94a3b8;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .required-star {
+        color: #ef4444;
+    }
+
+    .field-hint {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 6px;
+    }
+
+    .invalid-feedback {
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    /* ===============================
+       FORM FOOTER
+    =============================== */
+
+    .form-footer {
+        padding-top: 25px;
+        margin-top: 25px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .btn-custom-primary {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: #4338ca;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-custom-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-custom-secondary:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    /* ===============================
+       RESPONSIVE DESIGN
+    =============================== */
+
+    @media (max-width: 768px) {
+
+        .course-card-body {
+            padding: 25px 20px;
+        }
+
+        .course-card-header {
+            padding: 20px;
+        }
+
+        .page-heading h2 {
+            font-size: 23px;
+        }
+
+        .form-footer {
+            flex-direction: column;
+        }
+
+        .form-footer button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="d-flex" id="wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <!-- Main Content -->
+    <div id="page-content-wrapper">
+
+        <!-- Navbar -->
+        <div th:replace="~{fragments/layout :: navbar}"></div>
+
+        <main class="container-fluid px-4 py-4">
+
+            <div class="course-page">
+
+                <!-- Page Header -->
+                <div class="page-heading">
+
+                    <div class="breadcrumb-custom">
+                        <a th:href="@{/course/list}">
+                            Courses
+                        </a>
+                        <i class="bi bi-chevron-right mx-2"></i>
+                        Add New Course
+                    </div>
+
+                    <div class="d-flex justify-content-between
+                                align-items-center flex-wrap gap-3">
+
+                        <div>
+                            <h2>
+                                <i class="bi bi-journal-plus me-2"
+                                   style="color:#4f46e5;"></i>
+                                Add New Course
+                            </h2>
+
+                            <p>
+                                Fill in the details below to create a new course.
+                            </p>
+                        </div>
+
+                        <a th:href="@{/course/list}"
+                           class="btn-custom-secondary">
+
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Back to List
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- Course Form Card -->
+                <div class="course-card">
+
+                    <!-- Card Header -->
+                    <div class="course-card-header">
+
+                        <h5>
+                            <i class="bi bi-info-circle-fill me-2"
+                               style="color:#6366f1;"></i>
+                            Course Information
+                        </h5>
+
+                        <p>
+                            Enter the basic information about the course.
+                        </p>
+
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="course-card-body">
+
+                        <form th:action="@{/course/save}"
+                              th:object="${courseDto}"
+                              method="post">
+
+                            <div class="row g-4">
+
+                                <!-- Course Name -->
+                                <div class="col-md-6">
+
+                                    <label for="courseName"
+                                           class="form-label">
+
+                                        <i class="bi bi-book"></i>
+                                        Course Name
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="courseName"
+                                           th:field="*{courseName}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('courseName')} ? 'is-invalid' : ''"
+                                           placeholder="e.g. Web Development"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('courseName')}"
+                                         th:errors="*{courseName}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Course Code -->
+                                <div class="col-md-6">
+
+                                    <label for="courseCode"
+                                           class="form-label">
+
+                                        <i class="bi bi-upc-scan"></i>
+                                        Course Code
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="courseCode"
+                                           th:field="*{courseCode}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('courseCode')} ? 'is-invalid' : ''"
+                                           placeholder="e.g. WEB101"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('courseCode')}"
+                                         th:errors="*{courseCode}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Duration -->
+                                <div class="col-md-6">
+
+                                    <label for="duration"
+                                           class="form-label">
+
+                                        <i class="bi bi-clock-history"></i>
+                                        Course Duration
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="duration"
+                                           th:field="*{duration}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('duration')} ? 'is-invalid' : ''"
+                                           placeholder="e.g. 6 Months"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('duration')}"
+                                         th:errors="*{duration}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Course Fee -->
+                                <div class="col-md-6">
+
+                                    <label for="courseFee"
+                                           class="form-label">
+
+                                        <i class="bi bi-currency-rupee"></i>
+                                        Course Fee
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="number"
+                                           id="courseFee"
+                                           th:field="*{fees}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('fees')} ? 'is-invalid' : ''"
+                                           placeholder="e.g. 1200"
+                                           step="0.01"
+                                           min="0"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('fees')}"
+                                         th:errors="*{fees}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Description -->
+                                <div class="col-12">
+
+                                    <label for="description"
+                                           class="form-label">
+
+                                        <i class="bi bi-card-text"></i>
+                                        Course Description
+
+                                    </label>
+
+                                    <textarea id="description"
+                                              th:field="*{description}"
+                                              class="form-control"
+                                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid' : ''"
+                                              rows="4"
+                                              placeholder="Enter a detailed description of the course..."></textarea>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('description')}"
+                                         th:errors="*{description}">
+                                    </div>
+
+                                    <div class="field-hint">
+                                        Provide a brief overview of the course.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Form Footer -->
+                            <div class="form-footer">
+
+                                <button type="reset"
+                                        class="btn-custom-secondary">
+
+                                    <i class="bi bi-arrow-counterclockwise me-2"></i>
+                                    Reset
+
+                                </button>
+
+                                <button type="submit"
+                                        class="btn-custom-primary">
+
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Save Course
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

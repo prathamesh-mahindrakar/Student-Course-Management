@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+<style>
+    /* ===============================
+       PAGE BACKGROUND
+    =============================== */
+
+    #page-content-wrapper {
+        background: #f8fafc;
+        min-height: 100vh;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .student-page {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    /* ===============================
+       PAGE HEADER
+    =============================== */
+
+    .page-heading {
+        margin-bottom: 30px;
+    }
+
+    .page-heading h2 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .page-heading p {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-custom {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+
+    .breadcrumb-custom a {
+        color: #4f46e5;
+        text-decoration: none;
+    }
+
+    /* ===============================
+       STUDENT CARD
+    =============================== */
+
+    .student-card {
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+    }
+
+    .student-card-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .student-card-header h5 {
+        font-size: 19px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+
+    .student-card-header p {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .student-card-body {
+        padding: 35px 30px;
+    }
+
+    /* ===============================
+       FORM FIELDS
+    =============================== */
+
+    .student-page .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 9px;
+    }
+
+    .student-page .form-label i {
+        color: #6366f1;
+        margin-right: 6px;
+    }
+
+    .student-page .form-control {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: all 0.25s ease;
+    }
+
+    .student-page .form-control:focus {
+        background: #ffffff;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .student-page .form-control::placeholder {
+        color: #94a3b8;
+    }
+
+    .student-page textarea.form-control {
+        resize: vertical;
+        min-height: 110px;
+    }
+
+    .student-page .form-control.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .student-page .form-control.is-invalid:focus {
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1);
+    }
+
+    .required-star {
+        color: #ef4444;
+    }
+
+    /* ===============================
+       STATUS SWITCH
+    =============================== */
+
+    .status-box {
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+
+    .status-box h6 {
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 5px;
+    }
+
+    .status-box p {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .student-page .form-check-input {
+        width: 2.8em;
+        height: 1.4em;
+        cursor: pointer;
+    }
+
+    .student-page .form-check-input:checked {
+        background-color: #4f46e5;
+        border-color: #4f46e5;
+    }
+
+    /* ===============================
+       FORM FOOTER
+    =============================== */
+
+    .form-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 25px;
+        margin-top: 30px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .btn-custom-primary {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: #4338ca;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-custom-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-custom-secondary:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    /* ===============================
+       RESPONSIVE
+    =============================== */
+
+    @media (max-width: 768px) {
+
+        .student-card-header {
+            padding: 20px;
+        }
+
+        .student-card-body {
+            padding: 25px 20px;
+        }
+
+        .page-heading h2 {
+            font-size: 23px;
+        }
+
+        .form-footer {
+            flex-direction: column-reverse;
+        }
+
+        .form-footer .btn-custom-primary,
+        .form-footer .btn-custom-secondary {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="d-flex" id="wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <!-- Page Content -->
+    <div id="page-content-wrapper">
+
+        <!-- Navbar -->
+        <div th:replace="~{fragments/layout :: navbar}"></div>
+
+        <main class="container-fluid px-4 py-4">
+
+            <div class="student-page">
+
+                <!-- Page Header -->
+                <div class="page-heading">
+
+                    <div class="breadcrumb-custom">
+                        <a th:href="@{/students/list}">
+                            Students
+                        </a>
+
+                        <i class="bi bi-chevron-right mx-2"></i>
+                        Add New Student
+                    </div>
+
+                    <div class="d-flex justify-content-between
+                                align-items-center flex-wrap gap-3">
+
+                        <div>
+                            <h2>
+                                <i class="bi bi-person-plus-fill me-2"
+                                   style="color:#4f46e5;"></i>
+                                Add New Student
+                            </h2>
+
+                            <p>
+                                Register a new student by filling in the details below.
+                            </p>
+                        </div>
+
+                        <a th:href="@{/students/list}"
+                           class="btn-custom-secondary">
+
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Back to Students
+
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Student Form Card -->
+                <div class="student-card">
+
+                    <!-- Card Header -->
+                    <div class="student-card-header">
+
+                        <h5>
+                            <i class="bi bi-person-vcard-fill me-2"
+                               style="color:#6366f1;"></i>
+                            Student Information
+                        </h5>
+
+                        <p>
+                            Please provide accurate student information.
+                        </p>
+
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="student-card-body">
+
+                        <form th:action="@{/students/save}"
+                              th:object="${studentDto}"
+                              method="post">
+
+                            <div class="row g-4">
+
+                                <!-- First Name -->
+                                <div class="col-md-6">
+
+                                    <label for="firstName"
+                                           class="form-label">
+
+                                        <i class="bi bi-person"></i>
+                                        First Name
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="firstName"
+                                           th:field="*{firstName}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid' : ''"
+                                           placeholder="Enter first name"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('firstName')}"
+                                         th:errors="*{firstName}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Last Name -->
+                                <div class="col-md-6">
+
+                                    <label for="lastName"
+                                           class="form-label">
+
+                                        <i class="bi bi-person"></i>
+                                        Last Name
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="lastName"
+                                           th:field="*{lastName}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid' : ''"
+                                           placeholder="Enter last name"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('lastName')}"
+                                         th:errors="*{lastName}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Email -->
+                                <div class="col-md-6">
+
+                                    <label for="email"
+                                           class="form-label">
+
+                                        <i class="bi bi-envelope"></i>
+                                        Email Address
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="email"
+                                           id="email"
+                                           th:field="*{email}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                           placeholder="student@example.com"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('email')}"
+                                         th:errors="*{email}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Phone Number -->
+                                <div class="col-md-6">
+
+                                    <label for="phoneNumber"
+                                           class="form-label">
+
+                                        <i class="bi bi-telephone"></i>
+                                        Phone Number
+                                        <span class="required-star">*</span>
+
+                                    </label>
+
+                                    <input type="tel"
+                                           id="phoneNumber"
+                                           th:field="*{phoneNumber}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('phoneNumber')} ? 'is-invalid' : ''"
+                                           placeholder="Enter 10 digit phone number"
+                                           maxlength="10"
+                                           inputmode="numeric"
+                                           pattern="[0-9]{10}"
+                                           title="Enter a valid 10-digit phone number"
+                                           required>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('phoneNumber')}"
+                                         th:errors="*{phoneNumber}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Address -->
+                                <div class="col-12">
+
+                                    <label for="address"
+                                           class="form-label">
+
+                                        <i class="bi bi-geo-alt"></i>
+                                        Address
+
+                                    </label>
+
+                                    <textarea id="address"
+                                              th:field="*{address}"
+                                              class="form-control"
+                                              th:classappend="${#fields.hasErrors('address')} ? 'is-invalid' : ''"
+                                              rows="3"
+                                              placeholder="Enter complete address"></textarea>
+
+                                    <div class="invalid-feedback"
+                                         th:if="${#fields.hasErrors('address')}"
+                                         th:errors="*{address}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Student Status -->
+                                <div class="col-12">
+
+                                    <div class="status-box">
+
+                                        <div class="d-flex justify-content-between
+                                                    align-items-center gap-3">
+
+                                            <div>
+                                                <h6>
+                                                    <i class="bi bi-check-circle me-2"
+                                                       style="color:#4f46e5;"></i>
+                                                    Student Status
+                                                </h6>
+
+                                                <p>
+                                                    Enable this option to mark the student as active.
+                                                </p>
+                                            </div>
+
+                                            <div class="form-check form-switch">
+
+                                                <input type="checkbox"
+                                                       id="active"
+                                                       th:field="*{active}"
+                                                       class="form-check-input"
+                                                       role="switch"
+                                                       aria-label="Student active status">
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Form Footer -->
+                            <div class="form-footer">
+
+                                <a th:href="@{/students/list}"
+                                   class="btn-custom-secondary">
+
+                                    <i class="bi bi-x-circle me-2"></i>
+                                    Cancel
+
+                                </a>
+
+                                <button type="submit"
+                                        class="btn-custom-primary">
+
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Save Student
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

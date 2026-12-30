@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+<style>
+    /* ============================
+       DASHBOARD LAYOUT
+    ============================ */
+
+    #page-content-wrapper {
+        background: #f8fafc;
+        min-height: 100vh;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dashboard-container {
+        max-width: 1500px;
+        width: 100%;
+        margin: auto;
+    }
+
+    /* ============================
+       PAGE HEADER
+    ============================ */
+
+    .dashboard-header {
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h2 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .dashboard-header p {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .dashboard-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border-radius: 10px;
+        background: #4f46e5;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .dashboard-action:hover {
+        background: #4338ca;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* ============================
+       STATISTICS CARDS
+    ============================ */
+
+    .stat-card {
+        background: white;
+        border-radius: 18px;
+        padding: 25px;
+        height: 100%;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+    }
+
+    .stat-card.students::before {
+        background: #4f46e5;
+    }
+
+    .stat-card.courses::before {
+        background: #10b981;
+    }
+
+    .stat-card.performance::before {
+        background: #f59e0b;
+    }
+
+    .stat-card.enrollments::before {
+        background: #0ea5e9;
+    }
+
+    .stat-title {
+        font-size: 14px;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-card.performance .stat-value {
+        font-size: 22px;
+    }
+
+    .stat-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .students .stat-icon {
+        background: #eef2ff;
+        color: #4f46e5;
+    }
+
+    .courses .stat-icon {
+        background: #d1fae5;
+        color: #059669;
+    }
+
+    .performance .stat-icon {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .enrollments .stat-icon {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    /* ============================
+       TABLE CARD
+    ============================ */
+
+    .dashboard-card {
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.05);
+        margin-bottom: 30px;
+    }
+
+    .dashboard-card-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .dashboard-card-header h5 {
+        font-size: 19px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-card-header p {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    /* ============================
+       TABLE DESIGN
+    ============================ */
+
+    .dashboard-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .dashboard-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        padding: 17px 20px;
+        white-space: nowrap;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .dashboard-table tbody td {
+        padding: 18px 20px;
+        font-size: 14px;
+        color: #475569;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .dashboard-table tbody tr:hover td {
+        background: #f8faff;
+    }
+
+    .student-name {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .course-count-badge {
+        background: #eef2ff;
+        color: #4f46e5;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .fee-text {
+        color: #059669;
+        font-weight: 700;
+    }
+
+    /* ============================
+       ACTION BUTTON
+    ============================ */
+
+    .view-btn {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #e0f2fe;
+        color: #0284c7;
+        border-radius: 9px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .view-btn:hover {
+        background: #0284c7;
+        color: white;
+    }
+
+    /* ============================
+       EMPTY STATE
+    ============================ */
+
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .empty-state i {
+        font-size: 55px;
+        color: #c7d2fe;
+    }
+
+    .empty-state h5 {
+        margin-top: 15px;
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+    }
+
+    /* ============================
+       FOOTER
+    ============================ */
+
+    .dashboard-footer {
+        margin-top: auto;
+        padding: 20px 30px;
+        background: white;
+        border-top: 1px solid #e2e8f0;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    /* ============================
+       RESPONSIVE
+    ============================ */
+
+    @media (max-width: 768px) {
+
+        .dashboard-header h2 {
+            font-size: 23px;
+        }
+
+        .stat-card {
+            padding: 20px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+        }
+
+        .dashboard-card-header {
+            padding: 20px;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="d-flex" id="wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <!-- Main Content -->
+    <div id="page-content-wrapper">
+
+        <!-- Navbar -->
+        <div th:replace="~{fragments/layout :: navbar}"></div>
+
+        <main class="container-fluid px-4 py-4">
+
+            <div class="dashboard-container">
+
+                <!-- Page Header -->
+                <div class="dashboard-header">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center flex-wrap gap-3">
+
+                        <div>
+                            <h2>
+                                <i class="bi bi-speedometer2 me-2"
+                                   style="color:#4f46e5;"></i>
+                                Dashboard
+                            </h2>
+
+                            <p>
+                                Welcome to your Student Management System overview.
+                            </p>
+                        </div>
+
+                        <a th:href="@{/students/list}"
+                           class="dashboard-action">
+
+                            <i class="bi bi-people"></i>
+                            Manage Students
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row g-4 mb-4">
+
+                    <!-- Total Students -->
+                    <div class="col-xl-3 col-md-6">
+
+                        <div class="stat-card students">
+
+                            <div class="d-flex justify-content-between
+                                        align-items-center gap-3">
+
+                                <div>
+                                    <div class="stat-title">
+                                        Total Students
+                                    </div>
+
+                                    <h3 class="stat-value"
+                                        th:text="${dashboardStats.totalStudents}">
+                                        0
+                                    </h3>
+                                </div>
+
+                                <div class="stat-icon">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Total Courses -->
+                    <div class="col-xl-3 col-md-6">
+
+                        <div class="stat-card courses">
+
+                            <div class="d-flex justify-content-between
+                                        align-items-center gap-3">
+
+                                <div>
+                                    <div class="stat-title">
+                                        Total Courses
+                                    </div>
+
+                                    <h3 class="stat-value"
+                                        th:text="${dashboardStats.totalCourses}">
+                                        0
+                                    </h3>
+                                </div>
+
+                                <div class="stat-icon">
+                                    <i class="bi bi-journal-bookmark-fill"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Top Performing Course -->
+                    <div class="col-xl-3 col-md-6">
+
+                        <div class="stat-card performance">
+
+                            <div class="d-flex justify-content-between
+                                        align-items-center gap-3">
+
+                                <div>
+                                    <div class="stat-title">
+                                        Top Performing Course
+                                    </div>
+
+                                    <h3 class="stat-value"
+                                        th:text="${dashboardStats.topPerformingCourse}">
+                                        N/A
+                                    </h3>
+                                </div>
+
+                                <div class="stat-icon">
+                                    <i class="bi bi-trophy-fill"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Monthly Enrollments -->
+                    <div class="col-xl-3 col-md-6">
+
+                        <div class="stat-card enrollments">
+
+                            <div class="d-flex justify-content-between
+                                        align-items-center gap-3">
+
+                                <div>
+                                    <div class="stat-title">
+                                        Students Enrolled This Month
+                                    </div>
+
+                                    <h3 class="stat-value"
+                                        th:text="${dashboardStats.studentEnrolledThisMonth}">
+                                        0
+                                    </h3>
+                                </div>
+
+                                <div class="stat-icon">
+                                    <i class="bi bi-person-check-fill"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Recent Registrations Card -->
+                <div class="dashboard-card">
+
+                    <!-- Card Header -->
+                    <div class="dashboard-card-header">
+
+                        <div>
+                            <h5>
+                                <i class="bi bi-clock-history me-2"
+                                   style="color:#6366f1;"></i>
+                                Recent Student Registrations
+                            </h5>
+
+                            <p>
+                                Overview of recent student enrollment activity.
+                            </p>
+                        </div>
+
+                        <a th:href="@{/students/list}"
+                           class="btn btn-outline-primary btn-sm">
+
+                            View Students
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
+
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-responsive">
+
+                        <table class="table dashboard-table">
+
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th>Courses Count</th>
+                                    <th>Total Fee</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="student, iterStat : ${students}">
+
+                                    <!-- Serial Number -->
+                                    <td th:text="${iterStat.count}">
+                                        1
+                                    </td>
+
+                                    <!-- Student Name -->
+                                    <td>
+                                        <span class="student-name"
+                                              th:text="${student.studentName}">
+                                            Student Name
+                                        </span>
+                                    </td>
+
+                                    <!-- Email -->
+                                    <td th:text="${student.email}">
+                                        student@example.com
+                                    </td>
+
+                                    <!-- Course Count -->
+                                    <td>
+                                        <span class="course-count-badge"
+                                              th:text="${student.courseCount}">
+                                            0
+                                        </span>
+                                    </td>
+
+                                    <!-- Total Fee -->
+                                    <td>
+                                        <span class="fee-text">
+                                            ₹<span th:text="${student.totalFee}">
+                                                0
+                                            </span>
+                                        </span>
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td>
+
+                                        <a th:href="@{/entrollments/getStudentEntrollmentDetails/{id}(id=${student.studentId},source='dashboard')}"
+                                           class="view-btn"
+                                           title="View Enrollment"
+                                           aria-label="View student enrollment details">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-state"
+                         th:if="${students.empty}">
+
+                        <i class="bi bi-people"></i>
+
+                        <h5>No Enrollment Records Found</h5>
+
+                        <p>
+                            Student enrollment information will appear here.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <span>
+                    &copy; 2026 Student Management System.
+                    All rights reserved.
+                </span>
+
+                <span>
+                    Made for efficient student management
+                </span>
+
+            </div>
+
+        </footer>
+
+    </div>
+
+</div>
+
+<!-- Shared Scripts -->
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

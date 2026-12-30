@@ -1,0 +1,594 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout::head}"></head>
+
+<body>
+
+<div class="d-flex" id="wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/layout::sidebar}"></div>
+
+    <!-- Main Content -->
+    <div id="page-content-wrapper">
+
+        <!-- Navbar -->
+        <div th:replace="~{fragments/layout::navbar}"></div>
+
+        <div class="container-fluid px-4 py-4">
+
+            <!-- Page Header -->
+            <div class="d-flex flex-column flex-md-row
+                        justify-content-between align-items-md-center gap-3 mb-4">
+
+                <div>
+                    <span class="page-subtitle">STUDENT MANAGEMENT</span>
+
+                    <h2 class="page-title mt-2 mb-1">
+                        <i class="bi bi-people-fill me-2 text-primary"></i>
+                        Students
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Manage student information and records.
+                    </p>
+                </div>
+
+                <a th:href="@{/students/new}" class="btn btn-primary px-4">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add New Student
+                </a>
+
+            </div>
+
+            <!-- Success Message -->
+            <div th:if="${message}"
+                 class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-check-circle-fill me-2"></i>
+
+                <span th:text="${message}"></span>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+            <!-- Student Summary -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4 col-sm-6">
+
+                    <div class="card summary-card h-100">
+                        <div class="card-body d-flex align-items-center">
+
+                            <div class="summary-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+
+                            <div class="ms-3">
+                                <p class="text-muted mb-1 small">
+                                    Total Students
+                                </p>
+
+                                <h4 class="fw-bold mb-0"
+                                    th:text="${students.totalElements}">
+                                    0
+                                </h4>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+
+                    <div class="card summary-card h-100">
+                        <div class="card-body d-flex align-items-center">
+
+                            <div class="summary-icon bg-success-subtle text-success">
+                                <i class="bi bi-person-check-fill"></i>
+                            </div>
+
+                            <div class="ms-3">
+                                <p class="text-muted mb-1 small">
+                                    Current Page
+                                </p>
+
+                                <h4 class="fw-bold mb-0"
+                                    th:text="${students.number + 1}">
+                                    1
+                                </h4>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+
+                    <div class="card summary-card h-100">
+                        <div class="card-body d-flex align-items-center">
+
+                            <div class="summary-icon bg-info-subtle text-info">
+                                <i class="bi bi-file-earmark-text-fill"></i>
+                            </div>
+
+                            <div class="ms-3">
+                                <p class="text-muted mb-1 small">
+                                    Total Pages
+                                </p>
+
+                                <h4 class="fw-bold mb-0"
+                                    th:text="${students.totalPages}">
+                                    1
+                                </h4>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Student List Card -->
+            <div class="card student-card">
+
+                <div class="card-header bg-white py-3">
+
+                    <div class="d-flex flex-column flex-md-row
+                                justify-content-between align-items-md-center gap-3">
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                <i class="bi bi-table me-2 text-primary"></i>
+                                Student List
+                            </h5>
+
+                            <small class="text-muted">
+                                View and manage all registered students.
+                            </small>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+
+                            <input type="text"
+                                   id="studentSearch"
+                                   class="form-control"
+                                   placeholder="Search students...">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Empty State -->
+                    <div th:if="${students.content.isEmpty()}"
+                         class="empty-state">
+
+                        <i class="bi bi-people"></i>
+
+                        <h5>No Students Found</h5>
+
+                        <p>
+                            Start by adding your first student.
+                        </p>
+
+                        <a th:href="@{/students/new}"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Add Student
+
+                        </a>
+
+                    </div>
+
+                    <!-- Student Table -->
+                    <div class="table-responsive"
+                         th:if="${!students.content.isEmpty()}">
+
+                        <table class="table table-hover align-middle student-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student Name</th>
+                                    <th>Email Address</th>
+                                    <th>Phone Number</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="studentTableBody">
+
+                                <tr class="student-row"
+                                    th:each="student : ${students.content}">
+
+                                    <td data-label="ID">
+                                        <span class="student-id"
+                                              th:text="${student.id}">
+                                            1
+                                        </span>
+                                    </td>
+
+                                    <td data-label="Student Name">
+
+                                        <div class="d-flex align-items-center">
+
+                                            <div class="student-avatar">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+
+                                            <span class="fw-semibold text-dark"
+                                                  th:text="|${student.firstName} ${student.lastName}|">
+                                                Student Name
+                                            </span>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td data-label="Email Address"
+                                        th:text="${student.email}">
+                                        student@example.com
+                                    </td>
+
+                                    <td data-label="Phone Number"
+                                        th:text="${student.phoneNumber}">
+                                        9876543210
+                                    </td>
+
+                                    <td data-label="Actions">
+
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <!-- View -->
+                                            <a th:href="@{/students/view/{id}(id=${student.id})}"
+                                               class="btn btn-sm action-view"
+                                               title="View Student">
+
+                                                <i class="bi bi-eye"></i>
+
+                                            </a>
+
+                                            <!-- Edit -->
+                                            <a th:href="@{/students/edit/{id}(id=${student.id})}"
+                                               class="btn btn-sm action-edit"
+                                               title="Edit Student">
+
+                                                <i class="bi bi-pencil"></i>
+
+                                            </a>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                                <!-- Search Empty State -->
+                                <tr id="noSearchResults" style="display:none;">
+
+                                    <td colspan="5" class="text-center py-4 text-muted">
+
+                                        <i class="bi bi-search fs-3 d-block mb-2"></i>
+
+                                        No matching students found.
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- Pagination -->
+                    <div th:if="${students.totalPages > 1}"
+                         class="d-flex flex-column flex-md-row
+                                justify-content-between align-items-center gap-3 mt-4">
+
+                        <small class="text-muted">
+
+                            Page
+                            <strong th:text="${students.number + 1}">1</strong>
+                            of
+                            <strong th:text="${students.totalPages}">1</strong>
+
+                            |
+
+                            Total
+                            <strong th:text="${students.totalElements}">0</strong>
+                            students
+
+                        </small>
+
+                        <nav aria-label="Student pagination">
+
+                            <ul class="pagination mb-0">
+
+                                <!-- Previous -->
+                                <li class="page-item"
+                                    th:classappend="${students.first ? 'disabled' : ''}">
+
+                                    <a class="page-link"
+                                       th:href="@{/students/list(page=${students.number > 0 ? students.number - 1 : 0},size=${students.size})}">
+
+                                        <i class="bi bi-chevron-left"></i>
+                                        Previous
+
+                                    </a>
+
+                                </li>
+
+                                <!-- Page Numbers -->
+                                <li class="page-item"
+                                    th:each="pageNum : ${#numbers.sequence(0, students.totalPages - 1)}"
+                                    th:classappend="${pageNum == students.number ? 'active' : ''}">
+
+                                    <a class="page-link"
+                                       th:href="@{/students/list(page=${pageNum},size=${students.size})}"
+                                       th:text="${pageNum + 1}">
+                                        1
+                                    </a>
+
+                                </li>
+
+                                <!-- Next -->
+                                <li class="page-item"
+                                    th:classappend="${students.last ? 'disabled' : ''}">
+
+                                    <a class="page-link"
+                                       th:href="@{/students/list(page=${students.last ? students.number : students.number + 1},size=${students.size})}">
+
+                                        Next
+                                        <i class="bi bi-chevron-right"></i>
+
+                                    </a>
+
+                                </li>
+
+                            </ul>
+
+                        </nav>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<div th:replace="~{fragments/layout::scripts}"></div>
+
+<!-- Search Script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput = document.getElementById("studentSearch");
+        const studentRows = document.querySelectorAll(".student-row");
+        const noResults = document.getElementById("noSearchResults");
+
+        if (!searchInput) return;
+
+        searchInput.addEventListener("input", function () {
+
+            const searchValue = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            studentRows.forEach(function (row) {
+
+                const rowText = row.textContent.toLowerCase();
+                const isVisible = rowText.includes(searchValue);
+
+                row.style.display = isVisible ? "" : "none";
+
+                if (isVisible) {
+                    visibleCount++;
+                }
+
+            });
+
+            if (noResults) {
+                noResults.style.display =
+                    visibleCount === 0 ? "" : "none";
+            }
+
+        });
+
+    });
+</script>
+
+<style>
+    .page-subtitle {
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .page-title {
+        color: #172554;
+        font-weight: 700;
+    }
+
+    .summary-card,
+    .student-card {
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .summary-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .student-card {
+        overflow: hidden;
+    }
+
+    .student-card .card-header {
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 13px;
+        top: 12px;
+        color: #94a3b8;
+    }
+
+    .search-box input {
+        padding-left: 38px;
+        border-radius: 8px;
+        border-color: #dbe3ef;
+        box-shadow: none;
+    }
+
+    .search-box input:focus {
+        border-color: #2563eb;
+    }
+
+    .student-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 15px;
+        white-space: nowrap;
+    }
+
+    .student-table tbody td {
+        padding: 14px 15px;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .student-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #e8f0ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .student-id {
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-weight: 600;
+    }
+
+    .action-view {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    .action-view:hover {
+        background: #0284c7;
+        color: white;
+    }
+
+    .action-edit {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .action-edit:hover {
+        background: #d97706;
+        color: white;
+    }
+
+    .empty-state {
+        padding: 45px 15px;
+        text-align: center;
+    }
+
+    .empty-state > i {
+        font-size: 45px;
+        color: #94a3b8;
+    }
+
+    .empty-state h5 {
+        color: #334155;
+        margin-top: 15px;
+        font-weight: 700;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .pagination .page-link {
+        color: #2563eb;
+        border-color: #e2e8f0;
+        font-size: 13px;
+    }
+
+    .pagination .active .page-link {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+
+        .search-box {
+            max-width: 100%;
+        }
+
+        .student-table {
+            min-width: 700px;
+        }
+
+        .pagination {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+    }
+</style>
+
+</body>
+</html>
